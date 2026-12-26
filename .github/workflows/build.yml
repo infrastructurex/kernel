@@ -14,10 +14,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - runner-spec: "ubuntu-24.04-minimal:m7i.8xlarge"
+          - runner-spec: "ubuntu-26.04-minimal:m7i.8xlarge"
             arch: "x64"
             docker-arch: "amd64"
-          - runner-spec: "ubuntu-24.04-arm-minimal:m8g.8xlarge"
+          - runner-spec: "ubuntu-26.04-arm-minimal:m8g.8xlarge"
             arch: "arm64"
             docker-arch: "arm64"
     steps:
