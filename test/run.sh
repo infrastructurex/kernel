@@ -28,8 +28,8 @@ if [ -w /dev/kvm ] && { [ "$arch-$(uname -m)" = x64-x86_64 ] || [ "$arch-$(uname
 fi
 echo "Booting the $arch kernel ($accel) ..."
 
-# Two NUMA nodes, like large instances
-args=(-accel "$accel" -smp 2 -m 1G -nographic -no-reboot -nic none
+# Two NUMA nodes, like large instances, each with its own socket: the kernel warns about a socket split over two nodes
+args=(-accel "$accel" -smp 2,sockets=2 -m 1G -nographic -no-reboot -nic none
   -object memory-backend-ram,id=m0,size=512M -object memory-backend-ram,id=m1,size=512M
   -numa node,nodeid=0,cpus=0,memdev=m0 -numa node,nodeid=1,cpus=1,memdev=m1
   -drive file=/disk.img,format=raw,if=virtio,snapshot=on -kernel /tmp/kernel)
