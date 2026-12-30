@@ -24,7 +24,7 @@ ARG TAG
 ENV TAG=$TAG
 ADD kernel-$ARCH0.config /build/committed.config
 ADD kernel.license /build/LICENSE
-ADD efi-cmdline.patch /build
+ADD efi-cmdline.patch clocksource-watchdog.patch /build/
 ADD build.sh /build
 RUN sh -c /build/build.sh
 
