@@ -1,8 +1,26 @@
 # kernel
-Kernel build
+The Linux kernel of our VMs, on AWS, Azure, GCP and QEMU, for x64 and arm64.
+
+It is the kernel of [kernel.org](https://www.kernel.org) with a single patch and only the options our VMs need, without
+modules:
+
+| Files | Purpose |
+|---|---|
+| [config](config) | The options we chose, and why. Start with [common.config](config/common.config), which explains the other files |
+| `kernel-x64.config`, `kernel-arm64.config` | The full configs the kernels are built with, generated from these options |
+| [efi-cmdline.patch](efi-cmdline.patch) | Reserves space for the kernel command line inside the kernel, instead of taking it from the firmware. The command line is written there when a disk image is built |
+
+To change options or upgrade the kernel (`VERSION` in the `Dockerfile`), run `./update-config.sh` and review what changed in
+the full configs. New options are off, even those Linux enables by default, until they are added to `config`.
+
+To build a kernel locally: `./x64.sh` or `./arm64.sh`. `./test.sh x64` or `./test.sh arm64` then boots it in QEMU and tries
+what our VMs need of it ([test/checks.sh](test/checks.sh)).
+
+A push to `main` that changes the kernel builds and tests it, then publishes a release, which says in `SOURCE` which kernel
+it was built from.
 
 ## License
-Copyright 2025 InfrastructureX GmbH
+Copyright 2026 InfrastructureX GmbH
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

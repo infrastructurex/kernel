@@ -1,24 +1,24 @@
 #!/usr/bin/env sh
 
-CONFIG=/build/.config
-VERSION=$(grep '# Linux/' $CONFIG | cut -d ' ' -f 3 | sed "s/\.0$//")
-VERSION_MAJOR=$(echo "$VERSION" | cut -b 1 )
-SOURCE=https://cdn.kernel.org/pub/linux/kernel/v"$VERSION_MAJOR".x/linux-"$VERSION".tar.xz
+CONFIG=/build/linux/.config
+SOURCE=$(cat /build/source)
 
-echo Downloading kernel "$VERSION" ...
-cd /build || exit
-wget "$SOURCE"
-echo Extracting kernel "$VERSION" ...
-tar -xJf linux-"$VERSION".tar.xz
-mv linux-"$VERSION" linux
-cp .config linux/.config
+# The versions of the compiler and its tools may differ, as Alpine updates them
+options() {
+  grep -vE '^CONFIG_(CC_VERSION_TEXT|GCC_VERSION|AS_VERSION|LD_VERSION)=' "$1"
+}
+options /build/committed.config > /tmp/committed.config
+options $CONFIG > /tmp/generated.config
+if ! diff /tmp/committed.config /tmp/generated.config; then
+  echo "kernel-$ARCH0.config doesn't match the options in config/ and the kernel version: run update-config.sh"
+  exit 1
+fi
 
 
 echo Building kernel ...
-cd /build/linux || exit
-patch -p1 < ../efi-cmdline.patch
-# -Wno-unused-function workaround needed for 7.0.9 to compile cleanly
-make KCFLAGS="-Wno-unused-function" -j"$(nproc)" || exit
+cd /build/linux || exit 1
+patch -p1 < ../efi-cmdline.patch || exit 1
+make -j"$(nproc)" || exit 1
 
 if [ -f arch/arm64/boot/Image.gz ]; then
   cp arch/arm64/boot/Image.gz bzImage
@@ -38,7 +38,7 @@ fi
 
 
 echo Packaging kernel ...
-cd /export || exit
+cd /export || exit 1
 mv bzImage kernel
 cp /build/LICENSE .
 echo "Source  : $SOURCE" > /export/SOURCE
