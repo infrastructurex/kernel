@@ -17,8 +17,10 @@ fi
 
 echo Building kernel ...
 cd /build/linux || exit 1
-patch -p1 < ../efi-cmdline.patch || exit 1
-patch -p1 < ../clocksource-watchdog.patch || exit 1
+for patch in ../patches/*.patch; do
+  echo "Applying $patch ..."
+  patch -p1 < "$patch" || exit 1
+done
 make -j"$(nproc)" || exit 1
 
 if [ -f arch/arm64/boot/Image.gz ]; then

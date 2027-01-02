@@ -7,7 +7,7 @@ on:
       # Not config/, whose comments don't change the kernel: its options also change these
       - '*.config'
       - 'Dockerfile'
-      - '*.patch'
+      - 'patches/**'
     branches:
       - main
 jobs:
