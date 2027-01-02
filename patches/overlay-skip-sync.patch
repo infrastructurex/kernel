@@ -1,0 +1,31 @@
+diff -u -r a/fs/overlayfs/overlayfs.h b/fs/overlayfs/overlayfs.h
+--- a/fs/overlayfs/overlayfs.h	2027-01-02 16:34:36.649669237 +0100
++++ b/fs/overlayfs/overlayfs.h	2027-01-02 16:34:36.659560391 +0100
+@@ -677,9 +677,11 @@
+ 	return ofs->config.xino == OVL_XINO_ON;
+ }
+ 
++extern bool ovl_skip_sync;
++
+ static inline bool ovl_should_sync(struct ovl_fs *ofs)
+ {
+-	return ofs->config.fsync_mode != OVL_FSYNC_VOLATILE;
++	return ofs->config.fsync_mode != OVL_FSYNC_VOLATILE && !ovl_skip_sync;
+ }
+ 
+ static inline bool ovl_should_sync_metadata(struct ovl_fs *ofs)
+diff -u -r a/fs/overlayfs/params.c b/fs/overlayfs/params.c
+--- a/fs/overlayfs/params.c	2027-01-02 16:34:36.649641197 +0100
++++ b/fs/overlayfs/params.c	2027-01-02 16:34:36.659473117 +0100
+@@ -43,6 +43,11 @@
+ MODULE_PARM_DESC(metacopy,
+ 		 "Default to on or off for the metadata only copy up feature");
+ 
++bool ovl_skip_sync;
++module_param_named(skip_sync, ovl_skip_sync, bool, 0644);
++MODULE_PARM_DESC(skip_sync,
++		 "Never force writes to the upper layer, for disks that don't outlive a crash");
++
+ enum ovl_opt {
+ 	Opt_lowerdir,
+ 	Opt_lowerdir_add,

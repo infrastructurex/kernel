@@ -22,6 +22,7 @@ check "command line" 'grep -q "init=/checks.sh" /proc/cmdline'
 check "NUMA nodes" '[ "$(ls -d /sys/devices/system/node/node[0-9]* | wc -l)" = 2 ]'
 check "memory details of processes" 'grep -q Pss /proc/self/smaps_rollup'
 check "pressure stall information" 'for f in cpu memory io; do grep -q "^full .*total=" /proc/pressure/$f || exit 1; done'
+check "overlays force writes unless told otherwise" '[ "$(cat /sys/module/overlay/parameters/skip_sync)" = N ]'
 check "core dumps" 'cd /tmp && echo /tmp/core > /proc/sys/kernel/core_pattern && ulimit -c unlimited &&
   { sleep 9 & p=$!; sleep 0.2; kill -SEGV $p; wait $p; ls /tmp/core*; }'
 check "time namespaces" 'unshare --time true'
